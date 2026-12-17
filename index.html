@@ -44,6 +44,7 @@
   li a:hover{border-color:var(--accent);}
   li a:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
   .msg{padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:12px; color:var(--ink-soft);}
+  .autre a{color:var(--accent); font-weight:700;}
   @media (max-width:560px){ .tabs{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:460px){ h1{font-size:1.4rem;} .tab{font-size:.9rem; padding:14px 4px;} }
 </style>
@@ -54,6 +55,7 @@
     <div class="eyebrow">Lycée Gustave Eiffel · Première</div>
     <h1>Mathématiques — Première</h1>
     <p>Choisis une rubrique pour accéder aux ressources.</p>
+    <p class="autre"><a href="sti2d/">Élèves de Première STI2D : accéder à votre espace →</a></p>
   </header>
 
   <div class="tabs" id="tabs"></div>
@@ -131,7 +133,7 @@
       var paths = (data.tree||[])
         .filter(function(e){ return e.type==="blob" && /\.html?$/i.test(e.path); })
         .map(function(e){ return e.path; })
-        .filter(function(p){ var l=p.toLowerCase(); return l!=="index.html" && l.split("/").pop().indexOf(".")!==0; });
+        .filter(function(p){ var l=p.toLowerCase(); return l!=="index.html" && l.indexOf("sti2d/")!==0 && l.split("/").pop().indexOf(".")!==0; });
       build(paths);
     })
     .catch(function(){
