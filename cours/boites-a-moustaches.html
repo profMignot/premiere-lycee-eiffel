@@ -759,7 +759,10 @@ function genCompareEx(){
     question:'<p>On a relevé '+g.ctx.q+' :</p>'+
       '<p><b>'+cap(g.ctx.A)+'</b> :</p>'+serHTML(g.a)+
       '<p><b>'+cap(g.ctx.B)+'</b> :</p>'+serHTML(g.b)+
-      '<p><b>1.</b> Calcule la médiane de chaque série.</p>'+
+      '<p><b>1.</b> Calcule la médiane de chaque série (range d’abord chaque série dans l’ordre croissant ; tu peux vérifier avec le bouton ci-dessous).</p>'+
+      '<details class="peek"><summary>Voir les séries rangées</summary>'+
+        '<p><b>'+cap(g.ctx.A)+'</b> :</p>'+serHTML(g.sa.s)+
+        '<p><b>'+cap(g.ctx.B)+'</b> :</p>'+serHTML(g.sb.s)+'</details>'+
       '<p><b>2.</b> Quelle série est la plus <b>dispersée</b> (plus grand écart interquartile) ?</p>'+
       '<p><b>3.</b> Trace les deux boîtes à moustaches sur le même axe (sur ton cahier).</p>',
     fields:[
