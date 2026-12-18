@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les boîtes à moustaches</title>
+<style>
+:root{
+  --blue:#2457a6; --blue-l:#e8f0fb;
+  --orange:#d9622b; --orange-l:#fdf0e8;
+  --green:#1f7a4d; --green-l:#e6f5ec;
+  --red:#b3261e; --red-l:#fdecea;
+  --ink:#1d2433; --muted:#5b6678; --line:#d5dce8; --bg:#f6f8fc; --card:#fff;
+  --bg2:#fafbfd; --rem:#f1f3f7; --remb:#8b94a5; --remt:#4a5365; --act:#fffdf4; --actb:#efd48a; --tag:#efd48a; --tagt:#5b4300;
+  --okt:#14502f; --kot:#7a1a14; --btnl:#fff; --acc:#2457a6;
+}
+@media (prefers-color-scheme: dark){
+  .btn:not(.ghost):not(.kb),.num,nav.toc a:hover,.btn.kb[aria-pressed=true]{color:#0b1220!important}
+  :root{
+    --blue:#8bb8ff; --blue-l:#1d2b45; --orange:#ff9d68; --orange-l:#3b2a1f;
+    --green:#5fd49b; --green-l:#17332a; --red:#ff8d84; --red-l:#3b2020;
+    --ink:#e7ebf3; --muted:#a3aec2; --line:#334058; --bg:#10141c; --card:#1a2030;
+    --bg2:#212840; --rem:#252c3d; --remb:#7c879c; --remt:#c4cbd9; --act:#262418; --actb:#6f5e22; --tag:#6f5e22; --tagt:#fff3c4;
+    --okt:#b8f0d3; --kot:#ffd0cc; --btnl:#1a2030; --acc:#8bb8ff;
+  }
+}
+/* les figures restent sur fond blanc : on y rétablit les couleurs claires */
+.graph{--blue:#2457a6;--orange:#d9622b;--green:#1f7a4d;--red:#b3261e;--ink:#1d2433;--muted:#5b6678}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;overflow-x:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.hero{background:linear-gradient(135deg,#2457a6,#3b7dd8);color:#fff;padding:2.2rem 1rem 1.8rem;text-align:center}
+.hero h1{margin:0 0 .3rem;font-size:clamp(1.6rem,5vw,2.3rem)}
+.hero p{margin:0;opacity:.92}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:.4rem;overflow-x:auto;padding:.5rem .8rem}
+nav.toc a{flex:none;text-decoration:none;color:var(--blue);background:var(--blue-l);border-radius:999px;padding:.15rem .8rem;font-weight:600;font-size:.92rem;white-space:nowrap}
+nav.toc a:hover{background:var(--blue);color:#fff}
+@media(min-width:760px){nav.toc{justify-content:center}}
+main{max-width:860px;margin:0 auto;padding:.6rem 1rem 3rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem 1.4rem;margin:1.2rem 0;box-shadow:0 1px 3px rgba(20,40,80,.05)}
+section>h2{margin:.1rem 0 .8rem;font-size:1.3rem;color:var(--blue);display:flex;gap:.7rem;align-items:center;line-height:1.3}
+section>h2 .num{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:1.05rem}
+h3{margin:1.4rem 0 .3rem;font-size:1.05rem;color:var(--ink)}
+p{margin:.45rem 0}
+.box{border-left:5px solid;border-radius:10px;padding:.55rem 1rem .6rem;margin:.9rem 0}
+.box .ttl{font-weight:700;margin-bottom:.1rem}
+.def{background:var(--blue-l);border-color:var(--blue)}
+.def .ttl{color:var(--blue)}
+.prop{background:var(--orange-l);border-color:var(--orange)}
+.prop .ttl{color:var(--orange)}
+.meth{background:var(--green-l);border-color:var(--green)}
+.meth .ttl{color:var(--green)}
+.rem{background:var(--rem);border-color:var(--remb)}
+.rem .ttl{color:var(--remt)}
+.m{font-family:"Cambria Math",Cambria,"STIX Two Text",Georgia,"Times New Roman",serif;font-size:1.06em;white-space:nowrap}
+.m i{font-style:italic}
+.m i.pt{margin-right:.2em}
+.nt{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.92em}
+.eq{display:block;text-align:center;font-size:1.2em;margin:.5rem 0}
+.vec{position:relative;display:inline-block;line-height:1;padding-top:.14em;margin-right:.16em}
+.vec::before{content:"";position:absolute;left:.08em;right:-.04em;top:0;border-top:1.3px solid currentColor}
+.vec::after{content:"";position:absolute;right:-.04em;top:.65px;width:.2em;height:.2em;border-top:1.3px solid currentColor;border-right:1.3px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+.lines{margin:.5rem 0;padding:.5rem .9rem;background:var(--bg2);border:1px solid var(--line);border-radius:10px;display:inline-block;max-width:100%;overflow-x:auto}
+.lines>div{white-space:nowrap}
+.lines .cont{padding-left:2.2em}
+.tw{max-width:100%;overflow-x:auto;margin:.5rem 0}
+table.tv{border-collapse:collapse;margin:.2rem 0;background:var(--card)}
+table.tv th,table.tv td{border:1.5px solid var(--ink);padding:.3rem .9rem;text-align:center;white-space:nowrap;min-width:2.6em}
+table.tv th{background:var(--bg2);font-weight:600}
+ul,ol{margin:.4rem 0;padding-left:1.4rem}
+li{margin:.2rem 0}
+/* graphiques */
+.graph{display:block;width:100%;height:auto;margin:.6rem auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.graph .gr{stroke:#e4e9f1;stroke-width:1}
+.graph .ax{stroke:#5b6678;stroke-width:2}
+.graph .tk{font:12px system-ui,sans-serif;fill:#5b6678}
+.graph .ln{stroke-width:3.4;stroke-linecap:round}
+.graph .dash{stroke:#5b6678;stroke-width:2.2;stroke-dasharray:5 4}
+.graph .pl{font:600 18px Georgia,serif;fill:var(--ink);font-style:italic}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin:.6rem 0}
+.figs figure{margin:0;text-align:center;font-size:.92rem}
+.figs figcaption{margin-top:.2rem}
+.legend{font-size:.95rem;color:var(--muted);text-align:center}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:middle;margin-right:.25em}
+/* explorateur */
+.explo{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:.8rem;margin:1rem 0}
+.explo .ctrls{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:.4rem 0}
+.explo label{display:block;font-size:.95rem}
+.explo input[type=range]{width:100%}
+.explo .out{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.4rem .8rem;min-height:4.2rem;font-size:1.1rem}
+/* exercices interactifs */
+.act{background:var(--act);border:2px solid var(--actb);border-radius:14px;padding:.8rem 1rem 1rem;margin:1rem 0;position:relative}
+.act .tag{display:inline-block;background:var(--tag);color:var(--tagt);font-weight:700;font-size:.82rem;border-radius:999px;padding:.05rem .7rem;margin-bottom:.3rem}
+.act .q p:first-child{margin-top:.2rem}
+.fields{margin:.5rem 0 .2rem;line-height:2.5}
+.f{display:inline-flex;align-items:center;gap:.35rem;margin-right:.6rem}
+.f input[type=text]{min-height:46px;width:4.8em;font:inherit;font-size:1rem;padding:.25rem .4rem;border:2px solid var(--line);border-radius:8px;text-align:center;background:var(--card);color:var(--ink)}
+.f input[type=text]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,87,166,.18)}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0}
+.opt{min-height:46px;display:flex;align-items:center;gap:.45rem;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:.3rem .8rem;cursor:pointer;line-height:1.4}
+.opt:has(input:checked){border-color:var(--blue);background:var(--blue-l)}
+.opt input{accent-color:var(--blue);width:1.1rem;height:1.1rem}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 .2rem}
+.btn{font:inherit;font-size:1rem;font-weight:600;cursor:pointer;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:.35rem .9rem;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--btnl);color:var(--blue)}
+.btn.ghost:hover{background:var(--blue-l)}
+:root:not(.x) .btn:not(.ghost):not(.kb){color:#fff}
+.btn.ghost,.btn.kb{color:var(--blue)}
+.btn.kb{color:var(--orange)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns.kbtns{justify-content:center}
+.btn.kb{min-width:3.4rem;background:var(--btnl);color:var(--orange);border-color:var(--orange)}
+.btn.kb[aria-pressed=true]{background:var(--orange);color:#fff}
+.cons-svg svg{cursor:crosshair;touch-action:manipulation}
+.fb{margin-top:.5rem;border-radius:10px;padding:.0rem .8rem}
+.fb.ok{background:var(--green-l);border:1px solid var(--green);color:var(--okt);padding:.45rem .8rem}
+.fb.ko{background:var(--red-l);border:1px solid var(--red);color:var(--kot);padding:.45rem .8rem}
+.solbox{margin-top:.6rem;background:var(--card);border:1px dashed var(--muted);border-radius:10px;padding:.3rem .9rem}
+.solbox::before{content:"Correction";display:block;font-weight:700;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem}
+.reveal ol,.reveal ul{list-style:none;padding:0}
+.rs{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--green);border-radius:10px;padding:.35rem .9rem;margin:.5rem 0}
+details{margin:.7rem 0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.4rem .9rem}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+@media(max-width:600px){
+  body{font-size:16.5px;line-height:1.65}
+  main{padding:.3rem .5rem 2rem}
+  section{padding:.8rem .75rem 1rem;border-radius:14px;margin:.8rem 0}
+  section>h2{font-size:1.15rem}
+  .box{padding:.5rem .75rem .55rem}
+  .act{padding:.65rem .7rem .8rem}
+  .explo{padding:.55rem}
+  .fields{line-height:2.9}
+  .f input[type=text]{width:4.2em}
+  header.hero{padding:1.4rem .8rem 1.2rem}
+  .eq{font-size:1.08em}
+  .graph .tk{font-size:17px}
+  .graph .pl{font-size:24px}
+}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 1rem 2rem}
+
+/* boîtes à moustaches (V1) */
+.ser{display:block;font-family:"Cambria Math",Cambria,"STIX Two Text",Georgia,serif;font-size:1.08em;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.45rem .8rem;margin:.5rem 0;line-height:1.9}
+.ser b{color:var(--orange)}
+.m sub{font-size:.7em}
+.graph .bx{fill:#e8f0fb;stroke:#2457a6;stroke-width:3}
+.graph .me{stroke:#d9622b;stroke-width:5}
+.graph .wk{stroke:#2457a6;stroke-width:3}
+.graph .mk{stroke:#1d2433;stroke-width:2.4}
+.graph .bl{font:600 15px system-ui,sans-serif;fill:#1d2433;text-anchor:middle}
+.graph .nm{font:600 16px Georgia,serif;fill:#1d2433;text-anchor:end}
+.graph .pct{font:700 13px system-ui,sans-serif;fill:#1f7a4d;text-anchor:middle}
+@media(max-width:600px){.graph .bl{font-size:20px}.graph .nm{font-size:21px}.graph .pct{font-size:18px}}
+.act details.peek{background:transparent;border:0;padding:0;margin:.5rem 0}
+.act details.peek>summary{list-style:none;display:inline-flex;align-items:center;gap:.4rem;background:var(--btnl);color:var(--blue);border:2px solid var(--blue);border-radius:10px;padding:.3rem .9rem;min-height:44px;font-weight:600;cursor:pointer}
+.act details.peek>summary::-webkit-details-marker{display:none}
+.act details.peek>summary::after{content:"▾"}
+.act details.peek[open]>summary::after{content:"▴"}
+.act details.peek[open]>summary{margin-bottom:.45rem}
+#build-txt{min-height:4.6em}
+.eqdef{text-align:center;font-size:1.12em;margin:.5rem 0;padding:.4rem .6rem;background:var(--card);border:1px solid var(--line);border-radius:10px;font-family:"Cambria Math",Cambria,"STIX Two Text",Georgia,serif}
+.eqdef .lbl{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:700;color:var(--blue)}
+@media(max-width:600px){table.tv th,table.tv td{padding:.3rem .35rem;font-size:.86rem;min-width:0}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Les boîtes à moustaches</h1>
+  <p>Cours · seconde et première · avec un exercice interactif</p>
+</header>
+
+<nav class="toc" aria-label="Plan du cours">
+  <a href="#s1">1 · Médiane</a>
+  <a href="#s2">2 · Quartiles</a>
+  <a href="#s3">3 · La boîte</a>
+  <a href="#s4">4 · Lire</a>
+  <a href="#s5">5 · Comparer</a>
+  <a href="#s6">6 · Exercice</a>
+</nav>
+
+<main>
+<noscript><p><b>Ce cours utilise JavaScript pour les figures et l’exercice interactif : active-le pour en profiter.</b></p></noscript>
+
+<section id="s1">
+  <h2><span class="num">1</span>La médiane</h2>
+
+  <div class="box def">
+    <div class="ttl">Vocabulaire : donnée et valeur</div>
+    <p>Une série statistique est une liste de <b>données</b>. <b>Chaque donnée a une valeur</b>, et <b>plusieurs données peuvent avoir la même valeur</b>.</p>
+    <p>L’<b>effectif</b> d’une valeur est le nombre de données qui ont cette valeur.</p>
+    <p>Prenons un exemple :</p>
+    <span class="ser">3 ; 3 ; 3 ; 5 ; 5 ; 7</span>
+    <ul>
+      <li>3 données ont la valeur 3 (effectif 3) ;</li>
+      <li>2 données ont la valeur 5 (effectif 2) ;</li>
+      <li>1 donnée a la valeur 7 (effectif 1).</li>
+    </ul>
+    <p>Cette série a <span class="m">3 + 2 + 1 = 6</span> <b>données</b> (somme des effectifs), mais seulement <b>3 valeurs</b> présentes : 3, 5 et 7.</p>
+  </div>
+
+  <div class="box rem">
+    <div class="ttl">Rappel</div>
+    <p>La <b>médiane</b> d’une série est une valeur qui « coupe la série en deux » : au moins la moitié des <b>données</b> lui sont inférieures ou égales, et au moins la moitié lui sont supérieures ou égales.</p>
+  </div>
+
+  <div class="box prop">
+    <div class="ttl">Attention : on range d’abord la série !</div>
+    <p>Pour trouver la médiane (et, dans la partie suivante, les quartiles), il faut <b>d’abord ranger toutes les données dans l’ordre croissant</b>, du plus petit au plus grand.</p>
+    <p>Si on cherche la donnée « du milieu » dans la série <b>non rangée</b>, on obtient un résultat faux.</p>
+  </div>
+
+  <div class="box meth">
+    <div class="ttl">Méthode</div>
+    <ol>
+      <li><b>On range</b> la série dans l’ordre croissant.</li>
+      <li>On compte le nombre de <b>données</b>, noté <span class="m">N</span>.</li>
+      <li>Si <span class="m">N</span> est <b>impair</b> : la médiane est la <b>donnée</b> de rang <span class="m"><span class="frac"><span>N + 1</span><span>2</span></span></span>.</li>
+      <li>Si <span class="m">N</span> est <b>pair</b> : la médiane est la <b>moyenne</b> des <b>données</b> de rang <span class="m"><span class="frac"><span>N</span><span>2</span></span></span> et <span class="m"><span class="frac"><span>N</span><span>2</span></span> + 1</span>.</li>
+    </ol>
+  </div>
+
+  <h3>Exemple 1 · nombre de données impair</h3>
+  <p>Voici les notes de 11 élèves à un contrôle :</p>
+  <span class="ser">11 ; 7 ; 15 ; 8 ; 9 ; 13 ; 4 ; 5 ; 19 ; 8 ; 17</span>
+  <div class="box rem">
+    <div class="ttl">Erreur à éviter</div>
+    <p>La 6<sup>e</sup> donnée de la série <b>non rangée</b> est <span class="m">13</span>. Ce n’est <b>pas</b> la médiane : la série n’est pas rangée !</p>
+  </div>
+  <p><b>1. On range</b> la série dans l’ordre croissant :</p>
+  <span class="ser">4 ; 5 ; 7 ; 8 ; 8 ; <b>9 ;</b> 11 ; 13 ; 15 ; 17 ; 19</span>
+  <p><b>2.</b> Il y a <span class="m">N = 11</span> données, et 11 est impair. La médiane est la donnée de rang <span class="m"><span class="frac"><span>11 + 1</span><span>2</span></span> = 6</span>.</p>
+  <p><b>3.</b> La 6<sup>e</sup> donnée de la série rangée est <span class="m">9</span>, donc <span class="m">Me = 9</span>.</p>
+
+  <h3>Exemple 2 · nombre de données pair</h3>
+  <p>Voici 8 données :</p>
+  <span class="ser">10 ; 4 ; 15 ; 7 ; 12 ; 6 ; 13 ; 9</span>
+  <p><b>1. On range</b> la série dans l’ordre croissant :</p>
+  <span class="ser">4 ; 6 ; 7 ; <b>9 ;</b> <b>10 ;</b> 12 ; 13 ; 15</span>
+  <p><b>2.</b> Il y a <span class="m">N = 8</span> données, et 8 est pair. La médiane est la moyenne des données de rang <span class="m"><span class="frac"><span>8</span><span>2</span></span> = 4</span> et <span class="m">4 + 1 = 5</span>.</p>
+  <p><b>3.</b> La 4<sup>e</sup> donnée est <span class="m">9</span> et la 5<sup>e</sup> donnée est <span class="m">10</span>, donc :</p>
+  <span class="m eq">Me = <span class="frac"><span>9 + 10</span><span>2</span></span> = 9,5</span>
+  <p>Ici, la médiane (<span class="m">9,5</span>) n’est aucune des données de la série : c’est normal.</p>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>Les quartiles</h2>
+
+  <div class="box def">
+    <div class="ttl">Définition</div>
+    <ul>
+      <li>Le <b>premier quartile</b> <span class="m">Q<sub>1</sub></span> est la plus petite valeur de la série telle qu’<b>au moins 25 %</b> des <b>données</b> lui soient inférieures ou égales.</li>
+      <li>Le <b>troisième quartile</b> <span class="m">Q<sub>3</sub></span> est la plus petite valeur de la série telle qu’<b>au moins 75 %</b> des <b>données</b> lui soient inférieures ou égales.</li>
+    </ul>
+  </div>
+
+  <div class="box prop">
+    <div class="ttl">Même règle que pour la médiane</div>
+    <p>On commence <b>toujours</b> par <b>ranger la série dans l’ordre croissant</b>.</p>
+  </div>
+
+  <div class="box meth">
+    <div class="ttl">Méthode</div>
+    <ol>
+      <li><b>On range</b> la série dans l’ordre croissant et on compte ses <span class="m">N</span> <b>données</b>.</li>
+      <li>Rang de <span class="m">Q<sub>1</sub></span> : on calcule <span class="m"><span class="frac"><span>N</span><span>4</span></span></span> et on <b>arrondit à l’entier supérieur</b>. <span class="m">Q<sub>1</sub></span> est la <b>donnée</b> de ce rang.</li>
+      <li>Rang de <span class="m">Q<sub>3</sub></span> : on calcule <span class="m"><span class="frac"><span>3 × N</span><span>4</span></span></span> et on <b>arrondit à l’entier supérieur</b>. <span class="m">Q<sub>3</sub></span> est la <b>donnée</b> de ce rang.</li>
+    </ol>
+    <p>Si le résultat du calcul est déjà un entier, on ne l’arrondit pas : c’est le rang.</p>
+  </div>
+
+  <h3>Exemple 1 · suite</h3>
+  <p>La série rangée des 11 données (les 11 notes) est :</p>
+  <span class="ser">4 ; 5 ; <b>7 ;</b> 8 ; 8 ; <b>9 ;</b> 11 ; 13 ; <b>15 ;</b> 17 ; 19</span>
+  <ul>
+    <li><span class="m">Q<sub>1</sub></span> : <span class="m"><span class="frac"><span>11</span><span>4</span></span> = 2,75</span>, on arrondit à l’entier supérieur : rang 3. La 3<sup>e</sup> donnée est 7, donc <span class="m">Q<sub>1</sub> = 7</span>.</li>
+    <li><span class="m">Q<sub>3</sub></span> : <span class="m"><span class="frac"><span>3 × 11</span><span>4</span></span> = 8,25</span>, on arrondit à l’entier supérieur : rang 9. La 9<sup>e</sup> donnée est 15, donc <span class="m">Q<sub>3</sub> = 15</span>.</li>
+  </ul>
+
+  <h3>Exemple 2 · suite</h3>
+  <p>La série rangée des 8 données est :</p>
+  <span class="ser">4 ; <b>6 ;</b> 7 ; 9 ; 10 ; <b>12 ;</b> 13 ; 15</span>
+  <ul>
+    <li><span class="m">Q<sub>1</sub></span> : <span class="m"><span class="frac"><span>8</span><span>4</span></span> = 2</span> est un entier : rang 2. La 2<sup>e</sup> donnée est 6, donc <span class="m">Q<sub>1</sub> = 6</span>.</li>
+    <li><span class="m">Q<sub>3</sub></span> : <span class="m"><span class="frac"><span>3 × 8</span><span>4</span></span> = 6</span> est un entier : rang 6. La 6<sup>e</sup> donnée est 12, donc <span class="m">Q<sub>3</sub> = 12</span>.</li>
+  </ul>
+
+  <div class="box rem">
+    <div class="ttl">Autres indicateurs</div>
+    <p>Le <b>minimum</b> et le <b>maximum</b> sont la plus petite et la plus grande valeur de la série. On calcule aussi deux indicateurs :</p>
+    <div class="eqdef"><span class="lbl">étendue</span> = maximum − minimum</div>
+    <div class="eqdef"><span class="lbl">écart interquartile</span> = <span class="m">Q<sub>3</sub></span> − <span class="m">Q<sub>1</sub></span></div>
+    <p>Pour les 11 notes : étendue <span class="m">19 − 4 = 15</span> et écart interquartile <span class="m">15 − 7 = 8</span>.</p>
+  </div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>La boîte à moustaches</h2>
+
+  <div class="box def">
+    <div class="ttl">Définition</div>
+    <p>Une <b>boîte à moustaches</b> (ou diagramme en boîte) résume une série par <b>cinq valeurs</b> : le minimum, <span class="m">Q<sub>1</sub></span>, la médiane, <span class="m">Q<sub>3</sub></span> et le maximum.</p>
+  </div>
+
+  <p>Pour les 11 notes de l’exemple 1 :</p>
+  <div class="tw"><table class="tv"><tr><th>minimum</th><th><span class="m">Q<sub>1</sub></span></th><th>médiane</th><th><span class="m">Q<sub>3</sub></span></th><th>maximum</th></tr><tr><td>4</td><td>7</td><td>9</td><td>15</td><td>19</td></tr></table></div>
+
+  <div class="box meth">
+    <div class="ttl">Méthode : construire la boîte</div>
+    <p>Clique sur « Suivant » pour construire la boîte à moustaches en trois étapes.</p>
+  </div>
+
+  <div class="explo">
+    <div id="fig-build"></div>
+    <p id="build-n" class="legend"></p>
+    <div id="build-txt" class="rs"></div>
+    <div class="btns kbtns"><button type="button" class="btn ghost" id="b-prev">← Précédent</button><button type="button" class="btn" id="b-next">Suivant →</button></div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>Lire une boîte à moustaches</h2>
+
+  <p>On reprend la boîte des 11 notes de l’exemple 1. Les quatre zones de <b>25 %</b> sous l’axe montrent comment les données se répartissent.</p>
+  <div id="fig-ex"></div>
+  <ul>
+    <li>La <b>médiane</b> est <span class="m">9</span> : environ la moitié des élèves ont une note inférieure ou égale à 9.</li>
+    <li><span class="m">Q<sub>1</sub></span> <span class="m">= 7</span> : environ un quart des élèves ont une note inférieure ou égale à 7.</li>
+    <li><span class="m">Q<sub>3</sub></span> <span class="m">= 15</span> : environ les trois quarts des élèves ont une note inférieure ou égale à 15.</li>
+    <li>L’<b>étendue</b> est <span class="m">19 − 4 = 15</span>.</li>
+  </ul>
+
+  <div class="box rem">
+    <div class="ttl">À retenir</div>
+    <ul>
+      <li>La <b>médiane</b> indique la position du centre de la série.</li>
+      <li>L’<b>écart interquartile</b> et l’<b>étendue</b> indiquent si la série est dispersée ou resserrée.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>Comparer deux séries</h2>
+  <p>Pour comparer deux séries, on compare leur <b>médiane</b> (la position du centre) et leur <b>dispersion</b> (l’écart interquartile ou l’étendue). L’exercice est généré au hasard : clique sur « Nouvel exercice » pour t’entraîner.</p>
+
+  <div class="act"><span class="tag">Exercice · comparer deux séries</span><div id="excomp"></div></div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>Exercice</h2>
+  <p>L’exercice est généré au hasard : clique sur « Nouvel exercice » autant de fois que tu veux pour t’entraîner. <b>N’oublie pas de ranger la série dans l’ordre croissant avant de chercher la médiane et les quartiles.</b></p>
+
+  <div class="act"><span class="tag">Exercice · boîte à moustaches</span><div id="exbp"></div></div>
+</section>
+</main>
+
+<footer>Cours sur les boîtes à moustaches</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- outils ---------- */
+const MIN='\u2212';
+const $=(s,r=document)=>r.querySelector(s);
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[ri(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+const eq0=(x,y)=>Math.abs(x-y)<1e-9;
+const fmt=n=>String(n).replace('.',',').replace('-',MIN);
+const par=n=>n<0?'('+fmt(n)+')':fmt(n);
+const coords=(x,y)=>'('+fmt(x)+' ; '+fmt(y)+')';
+const coordsS=(x,y)=>'( '+fmt(x)+' ; '+fmt(y)+' )';
+const vec=n=>'<span class="vec">'+n+'</span>';
+const frac=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const M=s=>'<span class="m">'+s+'</span>';
+
+function term(c,v,first){
+  if(c===0)return '';
+  const abs=Math.abs(c);
+  const body=v?(abs===1?v:abs+v):String(abs);
+  if(first)return (c<0?MIN:'')+body;
+  return ' '+(c<0?MIN:'+')+' '+body;
+}
+function expr(a,b,c){
+  let s=term(a,'x',true);
+  s+=term(b,'y',s==='');
+  s+=term(c,'',s==='');
+  return s;
+}
+const eqC=(a,b,c)=>expr(a,b,c)+' = 0';
+
+function parse(str){
+  if(str==null)return NaN;
+  const s=String(str).trim().replace(/\s+/g,'').replace(/[\u2212\u2013\u2014]/g,'-').replace(',','.');
+  if(s==='')return NaN;
+  const m=s.match(/^([-+]?\d*\.?\d+)\/([-+]?\d*\.?\d+)$/);
+  if(m){const d=parseFloat(m[2]);return d===0?NaN:parseFloat(m[1])/d;}
+  if(!/^[-+]?\d*\.?\d+$/.test(s))return NaN;
+  return parseFloat(s);
+}
+
+/* lettres en italique dans les éléments .m */
+function typeset(root){
+  root.querySelectorAll('.m').forEach(el=>{
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const nodes=[];let n;
+    while((n=w.nextNode()))nodes.push(n);
+    nodes.forEach(t=>{
+      if(!/[A-Za-z]/.test(t.nodeValue)||t.parentNode.nodeName==='I'||t.parentNode.className==='nt')return;
+      const f=document.createDocumentFragment();
+      const parts=t.nodeValue.split(/([A-Za-z])/);
+      parts.forEach((p,k)=>{
+        if(!p)return;
+        if(/^[A-Za-z]$/.test(p)){const i=document.createElement('i');i.textContent=p;if(/[A-Z]/.test(p)&&/^\(/.test(parts[k+1]||''))i.className='pt';f.appendChild(i);}
+        else f.appendChild(document.createTextNode(p));
+      });
+      t.parentNode.replaceChild(f,t);
+    });
+  });
+}
+
+/* ---------- repère ---------- */
+function grid(o){
+  const s=o.s||26,x0=o.xmin,x1=o.xmax,y0=o.ymin,y1=o.ymax;
+  const W=(x1-x0)*s,H=(y1-y0)*s;
+  const X=x=>+((x-x0)*s).toFixed(2),Y=y=>+((y1-y)*s).toFixed(2);
+  let g='';
+  for(let i=Math.ceil(x0);i<=x1;i++)g+='<line class="gr" x1="'+X(i)+'" y1="0" x2="'+X(i)+'" y2="'+H+'"/>';
+  for(let j=Math.ceil(y0);j<=y1;j++)g+='<line class="gr" x1="0" y1="'+Y(j)+'" x2="'+W+'" y2="'+Y(j)+'"/>';
+  const hasX=y0<=0&&y1>=0,hasY=x0<=0&&x1>=0;
+  if(hasY)g+='<line class="ax" x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'"/>';
+  if(hasX)g+='<line class="ax" x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'"/>';
+  const ty=hasX?Y(0)+12:H-3,tx=hasY?X(0)-4:3;
+  for(let i=Math.ceil(x0);i<=x1;i++)if(i!==0)g+='<text class="tk" x="'+X(i)+'" y="'+ty+'" text-anchor="middle">'+fmt(i)+'</text>';
+  for(let j=Math.ceil(y0);j<=y1;j++)if(j!==0)g+='<text class="tk" x="'+tx+'" y="'+(Y(j)+3.5)+'" text-anchor="'+(hasY?'end':'start')+'">'+fmt(j)+'</text>';
+  if(hasX&&hasY)g+='<text class="tk" x="'+(X(0)-4)+'" y="'+(Y(0)+12)+'" text-anchor="end">O</text>';
+  (o.segs||[]).forEach(q=>{g+='<line class="dash" x1="'+X(q.x1)+'" y1="'+Y(q.y1)+'" x2="'+X(q.x2)+'" y2="'+Y(q.y2)+'"/>';});
+  (o.lines||[]).forEach(l=>{
+    let p1,p2;
+    if(l.b!==0){p1=[x0-1,(-l.a*(x0-1)-l.c)/l.b];p2=[x1+1,(-l.a*(x1+1)-l.c)/l.b];}
+    else{const x=-l.c/l.a;p1=[x,y0-1];p2=[x,y1+1];}
+    g+='<line class="ln" style="stroke:'+(l.color||'var(--blue)')+(l.w?';stroke-width:'+l.w:'')+'" x1="'+X(p1[0])+'" y1="'+Y(p1[1])+'" x2="'+X(p2[0])+'" y2="'+Y(p2[1])+'"/>';
+  });
+  (o.vectors||[]).forEach(v=>{
+    const ax=X(v.x1),ay=Y(v.y1),bx=X(v.x2),by=Y(v.y2);
+    const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
+    if(L<1)return;
+    const ux=dx/L,uy=dy/L,h=12,bxh=bx-h*ux,byh=by-h*uy,px=-uy*h*.42,py=ux*h*.42;
+    const col=v.color||'var(--blue)';
+    g+='<line style="stroke:'+col+';stroke-width:2.6;stroke-linecap:round" x1="'+ax+'" y1="'+ay+'" x2="'+bxh.toFixed(2)+'" y2="'+byh.toFixed(2)+'"/>';
+    g+='<polygon style="fill:'+col+'" points="'+bx+','+by+' '+(bxh+px).toFixed(2)+','+(byh+py).toFixed(2)+' '+(bxh-px).toFixed(2)+','+(byh-py).toFixed(2)+'"/>';
+    if(v.label){
+      let nx=-uy,ny=ux;if(ny>0.001||(Math.abs(ny)<=0.001&&nx>0)){nx=-nx;ny=-ny;}
+      const mx=bx+ux*16+nx*20,my=by+uy*16+ny*20+6;
+      g+='<text class="pl" text-anchor="middle" style="fill:'+col+'" x="'+mx.toFixed(1)+'" y="'+my.toFixed(1)+'">'+v.label+'</text>';
+      const hw=Math.max(6,String(v.label).replace(/[^0-9A-Za-z]/g,'').length*5.2),ly=(my-20).toFixed(1);g+='<line x1="'+(mx-hw).toFixed(1)+'" y1="'+ly+'" x2="'+(mx+hw).toFixed(1)+'" y2="'+ly+'" style="stroke:'+col+';stroke-width:2"/><polyline points="'+(mx+hw-3.5).toFixed(1)+','+(my-23.5).toFixed(1)+' '+(mx+hw).toFixed(1)+','+ly+' '+(mx+hw-3.5).toFixed(1)+','+(my-16.5).toFixed(1)+'" style="fill:none;stroke:'+col+';stroke-width:2"/>';
+    }
+  });
+  (o.texts||[]).forEach(q=>{
+    g+='<text class="pl" x="'+X(q.x)+'" y="'+Y(q.y)+'" text-anchor="'+(q.mid?'middle':'start')+'" style="fill:'+(q.c||'var(--ink)')+'">'+q.t+'</text>';
+    if(q.vec){var vx=X(q.x),vy=Y(q.y)-22,cl=q.c||'var(--ink)';g+='<line x1="'+(vx+1)+'" y1="'+vy+'" x2="'+(vx+13)+'" y2="'+vy+'" style="stroke:'+cl+';stroke-width:2"/><polyline points="'+(vx+8)+','+(vy-3.5)+' '+(vx+13)+','+vy+' '+(vx+8)+','+(vy+3.5)+'" style="fill:none;stroke:'+cl+';stroke-width:2"/>';}
+  });
+  (o.points||[]).forEach(p=>{
+    const px=X(p.x),py=Y(p.y),cl=p.color||'var(--ink)',h=3.6;
+    const cr=(st)=>'<line x1="'+(px-h)+'" y1="'+(py-h)+'" x2="'+(px+h)+'" y2="'+(py+h)+'" style="'+st+'"/><line x1="'+(px-h)+'" y1="'+(py+h)+'" x2="'+(px+h)+'" y2="'+(py-h)+'" style="'+st+'"/>';
+    g+=cr('stroke:#fff;stroke-width:3.4;stroke-linecap:round;opacity:.9')+cr('stroke:'+cl+';stroke-width:1.2;stroke-linecap:round');
+    if(p.label){
+      /* étiquette à côté de l'objet : décalée perpendiculairement à la droite / au vecteur, du côté haut-gauche */
+      let tx=0,ty=-1;
+      const ref=(o.lines||[])[0],rv=(o.vectors||[])[0];
+      if(ref){tx=ref.a;ty=-ref.b;}
+      else if(rv){const dx=rv.x2-rv.x1,dy=rv.y2-rv.y1;tx=-dy;ty=-dx;}
+      const n=Math.hypot(tx,ty)||1;tx/=n;ty/=n;
+      if(ty>0.001||(Math.abs(ty)<=0.001&&tx>0)){tx=-tx;ty=-ty;}
+      g+='<text class="pl" text-anchor="middle" x="'+(px+tx*15).toFixed(1)+'" y="'+(py+ty*15+6).toFixed(1)+'">'+p.label+'</text>';
+    }
+  });
+  return '<svg class="graph" viewBox="0 0 '+W+' '+H+'" style="max-width:'+(o.maxw||Math.round(W*1.45))+'px" role="img" aria-label="'+(o.alt||'Repère')+'">'+g+'</svg>';
+}
+const lineThrough=(P,dx,dy,color)=>({a:dy,b:-dx,c:-(dy*P.x-dx*P.y),color});
+
+/* ---------- moteur d’exercices ---------- */
+let uid=0;
+function mountEx(root,gen){
+  const id='ex'+(++uid);
+  let cur;
+  function render(){
+    cur=gen();
+    const fields=cur.fields.map((f,i)=>{
+      if(f.type==='choice'||f.type==='multi'){
+        const t=f.type==='choice'?'radio':'checkbox';
+        return '<div class="opts">'+f.options.map((o,j)=>'<label class="opt"><input type="'+t+'" name="'+id+'-'+i+'" value="'+j+'"><span>'+o+'</span></label>').join('')+'</div>';
+      }
+      return '<label class="f">'+(f.label||'')+'<input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-i="'+i+'">'+(f.after||'')+'</label>'+(f.br?'<br>':'');
+    }).join('');
+    root.innerHTML='<div class="q">'+cur.question+'</div><div class="fields">'+fields+'</div>'+
+      '<div class="btns"><button type="button" class="btn check">Vérifier</button><button type="button" class="btn ghost sol">Correction</button><button type="button" class="btn ghost new">Nouvel exercice ↻</button></div>'+
+      '<div class="fb" aria-live="polite"></div><div class="solbox" hidden></div>';
+    typeset(root);
+    const fb=$('.fb',root),sb=$('.solbox',root);
+    const values=()=>cur.fields.map((f,i)=>{
+      if(f.type==='choice'){const c=root.querySelector('input[name="'+id+'-'+i+'"]:checked');return c?+c.value:null;}
+      if(f.type==='multi')return Array.from(root.querySelectorAll('input[name="'+id+'-'+i+'"]:checked')).map(c=>+c.value);
+      return root.querySelector('input[data-i="'+i+'"]').value;
+    });
+    $('.check',root).onclick=()=>{
+      const r=cur.check(values());
+      fb.className='fb '+(r.ok?'ok':'ko');
+      fb.innerHTML=(r.ok?'✅ ':'❌ ')+r.msg;
+      typeset(fb);
+    };
+    $('.sol',root).onclick=()=>{
+      if(sb.hidden){sb.innerHTML=cur.solution;typeset(sb);sb.hidden=false;}else sb.hidden=true;
+    };
+    $('.new',root).onclick=render;
+    if(cur.onChange){root.querySelectorAll('input[type=checkbox]').forEach(function(c){c.addEventListener('change',function(){cur.onChange(root,values());});});cur.onChange(root,values());}
+    root.querySelectorAll('input[type=text]').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('.check',root).click();}));
+  }
+  render();
+}
+
+const abcFields=()=>[{label:M('a =')},{label:M('b =')},{label:M('c =')}];
+const vecFields=name=>[{label:M(vec(name)+' ('),},{label:M(';'),after:M(')')}];
+const NEEDNUM='Complète toutes les cases avec des nombres (entiers, ou fractions du type 3/4).';
+
+/* équation proportionnelle à [a0,b0,c0] ? */
+function checkEq(v,abc,integer){
+  const a0=abc[0],b0=abc[1],c0=abc[2];
+  const A=parse(v[0]),B=parse(v[1]),C=parse(v[2]);
+  if(isNaN(A)||isNaN(B)||isNaN(C))return{ok:false,msg:NEEDNUM};
+  if(A===0&&B===0&&C===0)return{ok:false,msg:'Les trois nombres ne peuvent pas être tous nuls.'};
+  const prop=eq0(A*b0,B*a0)&&eq0(A*c0,C*a0)&&eq0(B*c0,C*b0);
+  if(!prop)return{ok:false,msg:'Ce n’est pas la bonne droite. Passe tous les termes dans le même membre (l’autre membre doit valoir 0) et surveille les signes.'};
+  if(integer&&!(Number.isInteger(A)&&Number.isInteger(B)&&Number.isInteger(C)))return{ok:false,msg:'C’est la bonne droite, mais on demande des <b>coefficients entiers</b> : multiplie par le dénominateur.'};
+  const same=eq0(A,a0)&&eq0(B,b0)&&eq0(C,c0);
+  return{ok:true,msg:(same?'Bravo !':'Bravo ! Ton équation est proportionnelle à '+M(eqC(a0,b0,c0))+' : c’est la même droite (une équation cartésienne n’est pas unique).')+simpHint(A,B,C)};
+}
+const onLine=(a,b,c,P)=>eq0(a*P.x+b*P.y+c,0);
+
+/* A13 : équation cartésienne simplifiée (division par le PGCD de a, b, c) */
+const gcd3=(a,b,c)=>gcd(gcd(a,b),c);
+const isInt=n=>Number.isInteger(n);
+/* diviseur : le PGCD, pris négatif si le premier coefficient non nul est négatif (−3x + 3y − 9 = 0 : on divise par −3) */
+function simpl(a,b,c){let g=gcd3(a,b,c);if(g<=1)return[a,b,c,1];if((a!==0?a:b)<0)g=-g;return[a/g,b/g,c/g,g];}
+const eqS=(a,b,c)=>{const s=simpl(a,b,c);return eqC(s[0],s[1],s[2]);};
+function simpEtape(a,b,c){
+  const s=simpl(a,b,c);
+  if(s[3]===1)return '';
+  return '<p>On simplifie en divisant par '+fmt(s[3])+' :</p><div class="lines m"><div>'+eqC(a,b,c)+'</div><div class="cont">⇔ '+eqC(s[0],s[1],s[2])+'</div></div>';
+}
+function simpHint(A,B,C){
+  if(!(isInt(A)&&isInt(B)&&isInt(C)))return '';
+  const s=simpl(A,B,C);
+  return s[3]!==1?' Tu peux encore <b>simplifier</b> en divisant par '+fmt(s[3])+' : '+M(eqC(s[0],s[1],s[2]))+'.':'';
+}
+
+/*LOGIC_START*/
+var CTX=[
+  {t:'les notes (sur 20) obtenues par N élèves à un contrôle',lo:[2,6],sp:[10,13]},
+  {t:'les temps de trajet (en minutes) de N élèves entre leur domicile et le lycée',lo:[5,10],sp:[14,22]}
+];
+function sortAsc(a){return a.slice().sort(function(x,y){return x-y;});}
+function ceilDiv(n,d){return Math.floor((n+d-1)/d);}
+function summary(a){
+  var s=sortAsc(a),n=s.length;
+  var me=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+  var r1=ceilDiv(n,4),r3=ceilDiv(3*n,4);
+  return{s:s,n:n,min:s[0],q1:s[r1-1],me:me,q3:s[r3-1],max:s[n-1],r1:r1,r3:r3};
+}
+function medUnsorted(a){var n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;}
+function genSeries(){
+  for(;;){
+    var n=pick([9,10,11,12]),ctx=pick(CTX);
+    var lo=ri(ctx.lo[0],ctx.lo[1]),hi=lo+ri(ctx.sp[0],ctx.sp[1]);
+    var a=[],i;
+    for(i=0;i<n;i++)a.push(ri(lo,hi));
+    var st=summary(a);
+    if(st.q1-st.min<2||st.me-st.q1<2||st.q3-st.me<2||st.max-st.q3<2)continue;   /* cinq valeurs bien séparées */
+    var same=true;for(i=0;i<n;i++)if(a[i]!==st.s[i])same=false;
+    if(same)continue;                                                          /* série déjà rangée : on refuse */
+    if(medUnsorted(a)===st.me)continue;                                        /* l’erreur « série non rangée » doit se voir */
+    return{a:a,st:st,txt:ctx.t.replace('N',n)};
+  }
+}
+var Q1S='Q<sub>1</sub>',Q3S='Q<sub>3</sub>';
+function rankHTML(num,numTxt,r){
+  var v=num/4;
+  return M(frac(numTxt,4)+' = '+fmt(v))+(isInt(v)?' est un entier : on ne l’arrondit pas, c’est le rang '+r:', on arrondit à l’entier supérieur : rang '+r);
+}
+var NEEDB='Écris la série rangée (données séparées par des espaces) et complète les cinq cases avec des nombres.';
+function checkBox(g,v){
+  var st=g.st,n=st.n,i;
+  var nums=[];for(i=0;i<5;i++)nums.push(parse(v[i]));
+  if(nums.some(isNaN))return{ok:false,msg:'Complète les cinq cases avec des nombres.'};
+  var bad=[];
+  if(!eq0(nums[0],st.min))bad.push('Le minimum est la plus petite valeur de la série.');
+  if(!eq0(nums[1],st.q1))bad.push(M(Q1S)+' : '+rankHTML(n,n,st.r1)+'. Cherche la donnée de ce rang dans la série <b>rangée</b>.');
+  if(!eq0(nums[2],st.me)){
+    if(eq0(nums[2],medUnsorted(g.a)))bad.push('Médiane : tu as pris la donnée du milieu de la série <b>non rangée</b>. Il faut d’abord <b>ranger la série dans l’ordre croissant</b>.');
+    else if(n%2)bad.push('Médiane : '+n+' est impair, la médiane est la donnée de rang '+M(frac(n+1,2)+' = '+(n+1)/2)+' de la série rangée.');
+    else bad.push('Médiane : '+n+' est pair, la médiane est la moyenne des données de rang '+(n/2)+' et '+(n/2+1)+' de la série rangée.');
+  }
+  if(!eq0(nums[3],st.q3))bad.push(M(Q3S)+' : '+rankHTML(3*n,'3 × '+n,st.r3)+'. Cherche la donnée de ce rang dans la série <b>rangée</b>.');
+  if(!eq0(nums[4],st.max))bad.push('Le maximum est la plus grande valeur de la série.');
+  if(bad.length)return{ok:false,msg:'Il y a des erreurs :<br>'+bad.join('<br>')};
+  return{ok:true,msg:'Bravo ! Tout est juste. Clique sur « Correction » pour voir la boîte à moustaches.'};
+}
+
+/* ---- comparaison de deux séries (partie 5) ---- */
+var CTX2=[
+  {q:'la longueur (en cm) des poissons pêchés dans deux étangs',A:'étang A',B:'étang B',nA:'l’étang A',nB:'l’étang B',sujet:'poissons',verbe:'mesurent',unit:'cm',lo:[18,24],sp:[14,22]},
+  {q:'le prix mensuel (en €) payé par les abonnés de deux salles de sport',A:'offre A',B:'offre B',nA:'l’offre A',nB:'l’offre B',sujet:'abonnés',verbe:'paient',unit:'€',lo:[8,12],sp:[12,20]}
+];
+function makeSerie(lo,hi,n){var a=[],i;for(i=0;i<n;i++)a.push(ri(lo,hi));return a;}
+function wellSpread(st){return st.q1-st.min>=2&&st.me-st.q1>=1&&st.q3-st.me>=1&&st.max-st.q3>=2;}
+function genCmp(){
+  for(;;){
+    var ctx=pick(CTX2),n=pick([9,11]);
+    var loA=ri(ctx.lo[0],ctx.lo[1]),loB=ri(ctx.lo[0],ctx.lo[1]);
+    var a=makeSerie(loA,loA+ri(ctx.sp[0],ctx.sp[1]),n),b=makeSerie(loB,loB+ri(ctx.sp[0],ctx.sp[1]),n);
+    var sa=summary(a),sb=summary(b),iqrA=sa.q3-sa.q1,iqrB=sb.q3-sb.q1;
+    if(!wellSpread(sa)||!wellSpread(sb))continue;
+    if(Math.abs(sa.me-sb.me)<2)continue;     /* médianes nettement différentes */
+    if(Math.abs(iqrA-iqrB)<3)continue;       /* dispersions nettement différentes */
+    return {ctx:ctx,a:a,b:b,sa:sa,sb:sb,iqrA:iqrA,iqrB:iqrB,n:n,disp:(iqrA>iqrB?0:1)};
+  }
+}
+function checkCmp(g,v){
+  var mA=parse(v[0]),mB=parse(v[1]),d=v[2],bad=[];
+  if(isNaN(mA)||isNaN(mB))return{ok:false,msg:'Complète les deux médianes avec des nombres.'};
+  if(!eq0(mA,g.sa.me))bad.push('Médiane de '+g.ctx.A+' : range la série puis prends la donnée du milieu (rang '+((g.n+1)/2)+').');
+  if(!eq0(mB,g.sb.me))bad.push('Médiane de '+g.ctx.B+' : même méthode.');
+  if(d==null)bad.push('Indique la série la plus dispersée.');
+  else if(d!==g.disp)bad.push('Dispersion : compare les écarts interquartiles. '+g.ctx.A+' : '+g.iqrA+', '+g.ctx.B+' : '+g.iqrB+'.');
+  if(bad.length)return{ok:false,msg:'Il y a des erreurs :<br>'+bad.join('<br>')};
+  return{ok:true,msg:'Bravo ! Clique sur « Correction » pour voir les deux boîtes à moustaches.'};
+}
+/*LOGIC_END*/
+
+/* ---------- dessin : boîte à moustaches ---------- */
+function serHTML(a,bold){
+  return '<span class="ser">'+a.map(function(x,i){
+    var t=fmt(x)+(i<a.length-1?' ;':'');
+    return bold&&bold.indexOf(i)>=0?'<b>'+t+'</b>':t;
+  }).join(' ')+'</span>';
+}
+function fiveTable(st){
+  return '<div class="tw"><table class="tv"><tr><th>minimum</th><th>'+M(Q1S)+'</th><th>médiane</th><th>'+M(Q3S)+'</th><th>maximum</th></tr><tr><td>'+fmt(st.min)+'</td><td>'+fmt(st.q1)+'</td><td>'+fmt(st.me)+'</td><td>'+fmt(st.q3)+'</td><td>'+fmt(st.max)+'</td></tr></table></div>';
+}
+/* o.rows = [{name, v:[min,q1,me,q3,max]}], o.stage = 1 (valeurs), 2 (boîte), 3 (moustaches) */
+function boxSVG(o){
+  var rows=o.rows,stage=o.stage||3,lab=o.labels!==false,named=false,j;
+  rows.forEach(function(r){if(r.name)named=true;});
+  var mn=1e9,mx=-1e9;
+  rows.forEach(function(r){mn=Math.min(mn,r.v[0]);mx=Math.max(mx,r.v[4]);});
+  var lo=o.lo!=null?o.lo:Math.max(0,Math.floor(mn)-1),hi=o.hi!=null?o.hi:Math.ceil(mx)+1;
+  var span=hi-lo,lstep=span<=24?1:(span<=40?2:5);
+  var L=named?104:22,R=22,Wp=560-L-R,rowH=lab?96:70,top=6;
+  function X(x){return +(L+(x-lo)/span*Wp).toFixed(1);}
+  var ay=top+rows.length*rowH+2,H=ay+30,g='';
+  for(j=lo;j<=hi;j++)g+='<line class="gr" x1="'+X(j)+'" y1="'+top+'" x2="'+X(j)+'" y2="'+ay+'"/>';
+  g+='<line class="ax" x1="'+L+'" y1="'+ay+'" x2="'+(L+Wp)+'" y2="'+ay+'"/>';
+  for(j=Math.ceil(lo/lstep)*lstep;j<=hi;j+=lstep)g+='<text class="tk" x="'+X(j)+'" y="'+(ay+19)+'" text-anchor="middle">'+fmt(j)+'</text>';
+  var names=['min','Q<tspan dy="4" font-size="12">1</tspan>','Me','Q<tspan dy="4" font-size="12">3</tspan>','max'];
+  rows.forEach(function(r,i){
+    var y0=top+i*rowH,cy=y0+(lab?58:35),v=r.v,k;
+    if(r.name)g+='<text class="nm" x="'+(L-12)+'" y="'+(cy+6)+'">'+r.name+'</text>';
+    if(lab)for(k=0;k<5;k++)g+='<text class="bl" x="'+X(v[k])+'" y="'+(y0+22)+'">'+names[k]+'</text>';
+    if(stage>=3){
+      g+='<line class="wk" x1="'+X(v[0])+'" y1="'+cy+'" x2="'+X(v[1])+'" y2="'+cy+'"/>';
+      g+='<line class="wk" x1="'+X(v[3])+'" y1="'+cy+'" x2="'+X(v[4])+'" y2="'+cy+'"/>';
+    }
+    if(stage>=2){
+      g+='<rect class="bx" x="'+X(v[1])+'" y="'+(cy-22)+'" width="'+(X(v[3])-X(v[1])).toFixed(1)+'" height="44"/>';
+      g+='<line class="me" x1="'+X(v[2])+'" y1="'+(cy-22)+'" x2="'+X(v[2])+'" y2="'+(cy+22)+'"/>';
+    }
+    if(stage===1){
+      for(k=0;k<5;k++)g+='<line class="mk" x1="'+X(v[k])+'" y1="'+(cy-16)+'" x2="'+X(v[k])+'" y2="'+(cy+16)+'"/>';
+    }else{
+      g+='<line class="mk" x1="'+X(v[0])+'" y1="'+(cy-12)+'" x2="'+X(v[0])+'" y2="'+(cy+12)+'"/>';
+      g+='<line class="mk" x1="'+X(v[4])+'" y1="'+(cy-12)+'" x2="'+X(v[4])+'" y2="'+(cy+12)+'"/>';
+    }
+  });
+  /* bande « 25 % » sous l'axe : quatre doubles flèches entre min, Q1, Me, Q3, max */
+  if(o.pct&&rows.length){
+    var pv=rows[0].v,yb=ay+46,ytx=ay+38,q;
+    for(q=0;q<5;q++)g+='<line x1="'+X(pv[q])+'" y1="'+(yb-8)+'" x2="'+X(pv[q])+'" y2="'+(yb+8)+'" style="stroke:#1f7a4d;stroke-width:1.6"/>';
+    for(q=0;q<4;q++){
+      var xa=X(pv[q])+2,xb=X(pv[q+1])-2,xm=(X(pv[q])+X(pv[q+1]))/2;
+      g+='<line x1="'+xa+'" y1="'+yb+'" x2="'+xb+'" y2="'+yb+'" style="stroke:#1f7a4d;stroke-width:2"/>';
+      g+='<polyline points="'+(xa+7)+','+(yb-5)+' '+xa+','+yb+' '+(xa+7)+','+(yb+5)+'" style="fill:none;stroke:#1f7a4d;stroke-width:2"/>';
+      g+='<polyline points="'+(xb-7)+','+(yb-5)+' '+xb+','+yb+' '+(xb-7)+','+(yb+5)+'" style="fill:none;stroke:#1f7a4d;stroke-width:2"/>';
+      g+='<text class="pct" x="'+xm+'" y="'+ytx+'">'+(q===3?'25 % des données':'25 %')+'</text>';
+    }
+    H=ay+62;
+  }
+  return '<svg class="graph" viewBox="0 0 560 '+H+'" style="max-width:'+(o.maxw||700)+'px" role="img" aria-label="'+(o.alt||'Boîte à moustaches')+'">'+g+'</svg>';
+}
+
+/* ---------- solution de l’exercice ---------- */
+function solBox(g){
+  var st=g.st,n=st.n,s='',med=n%2?[(n-1)/2]:[n/2-1,n/2];
+  s+='<p><b>1.</b> On range la série dans l’ordre croissant — c’est indispensable avant de chercher la médiane et les quartiles :</p>'+serHTML(st.s,[st.r1-1,st.r3-1].concat(med));
+  s+='<p><b>2.</b> Il y a '+M('N = '+n)+' données. Le minimum est '+M(fmt(st.min))+' et le maximum est '+M(fmt(st.max))+'.</p>';
+  if(n%2)s+='<p>Médiane : '+n+' est impair, c’est la donnée de rang '+M(frac(n+1,2)+' = '+(n+1)/2)+', donc '+M('Me = '+fmt(st.me))+'.</p>';
+  else s+='<p>Médiane : '+n+' est pair, c’est la moyenne des données de rang '+(n/2)+' et '+(n/2+1)+' : '+M('Me = '+frac(fmt(st.s[n/2-1])+' + '+fmt(st.s[n/2]),2)+' = '+fmt(st.me))+'.</p>';
+  s+='<p>'+M(Q1S)+' : '+rankHTML(n,n,st.r1)+'. La donnée de rang '+st.r1+' est '+M(fmt(st.q1))+', donc '+M(Q1S+' = '+fmt(st.q1))+'.</p>';
+  s+='<p>'+M(Q3S)+' : '+rankHTML(3*n,'3 × '+n,st.r3)+'. La donnée de rang '+st.r3+' est '+M(fmt(st.q3))+', donc '+M(Q3S+' = '+fmt(st.q3))+'.</p>';
+  s+='<p><b>3.</b> On place les cinq valeurs sur un axe gradué et on trace la boîte à moustaches :</p>'+fiveTable(st);
+  s+=boxSVG({rows:[{v:[st.min,st.q1,st.me,st.q3,st.max]}],alt:'Boîte à moustaches de la série'});
+  return s;
+}
+function genBox(){
+  var g=genSeries();
+  return{
+    question:'<p>Voici '+g.txt+' :</p>'+serHTML(g.a)+
+      '<p><b>1.</b> Range la série dans l’ordre croissant (tu peux vérifier avec le bouton ci-dessous).</p>'+
+      '<details class="peek"><summary>Voir la série rangée</summary>'+serHTML(g.st.s)+'</details>'+
+      '<p><b>2.</b> Donne les cinq valeurs qui permettent de tracer la boîte à moustaches.</p>'+
+      '<p><b>3.</b> Trace la boîte à moustaches sur un axe gradué (sur ton cahier).</p>',
+    fields:[
+      {label:'<span class="nt">minimum</span> ='},
+      {label:M(Q1S+' =')},
+      {label:'<span class="nt">médiane</span> ='},
+      {label:M(Q3S+' =')},
+      {label:'<span class="nt">maximum</span> ='}
+    ],
+    check:function(v){return checkBox(g,v);},
+    solution:solBox(g)
+  };
+}
+
+/* ---------- comparer deux séries ---------- */
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function solCmp(g){
+  var c=g.ctx,u=' '+c.unit;
+  var s='<p>On range chaque série, puis on cherche les cinq valeurs.</p>';
+  s+='<p><b>'+cap(c.A)+'</b> :</p>'+serHTML(g.sa.s)+fiveTable(g.sa);
+  s+='<p><b>'+cap(c.B)+'</b> :</p>'+serHTML(g.sb.s)+fiveTable(g.sb);
+  s+='<p><b>On trace les deux boîtes à moustaches sur le même axe gradué :</b></p>';
+  s+=boxSVG({rows:[{name:cap(c.A),v:[g.sa.min,g.sa.q1,g.sa.me,g.sa.q3,g.sa.max]},{name:cap(c.B),v:[g.sb.min,g.sb.q1,g.sb.me,g.sb.q3,g.sb.max]}],labels:false,alt:'Boîtes à moustaches des deux séries'});
+  s+='<p><b>Médiane :</b> la moitié des '+c.sujet+' de '+c.nA+' '+c.verbe+' moins de '+M(fmt(g.sa.me))+u+', alors que pour '+c.nB+' la moitié '+c.verbe+' moins de '+M(fmt(g.sb.me))+u+'.</p>';
+  var mg=g.sa.me>g.sb.me?c.nA:c.nB;
+  s+='<p>La médiane est plus grande pour '+mg+'.</p>';
+  s+='<p><b>Dispersion :</b> la moitié (50 %) des '+c.sujet+' se trouvent entre '+M('Q<sub>1</sub>')+' et '+M('Q<sub>3</sub>')+' : de '+M(fmt(g.sa.q1))+' à '+M(fmt(g.sa.q3))+u+' pour '+c.nA+' (écart interquartile '+M(fmt(g.iqrA))+u+') et de '+M(fmt(g.sb.q1))+' à '+M(fmt(g.sb.q3))+u+' pour '+c.nB+' (écart interquartile '+M(fmt(g.iqrB))+u+').</p>';
+  var dp=g.disp===0?c.nA:c.nB;
+  s+='<p>'+cap(dp)+' est la plus dispersée : ses valeurs sont les plus étalées.</p>';
+  return s;
+}
+function genCompareEx(){
+  var g=genCmp();
+  return{
+    question:'<p>On a relevé '+g.ctx.q+' :</p>'+
+      '<p><b>'+cap(g.ctx.A)+'</b> :</p>'+serHTML(g.a)+
+      '<p><b>'+cap(g.ctx.B)+'</b> :</p>'+serHTML(g.b)+
+      '<p><b>1.</b> Calcule la médiane de chaque série.</p>'+
+      '<p><b>2.</b> Quelle série est la plus <b>dispersée</b> (plus grand écart interquartile) ?</p>'+
+      '<p><b>3.</b> Trace les deux boîtes à moustaches sur le même axe (sur ton cahier).</p>',
+    fields:[
+      {label:'médiane de '+g.ctx.A+' =',br:true},
+      {label:'médiane de '+g.ctx.B+' =',br:true},
+      {type:'choice',options:[cap(g.ctx.A),cap(g.ctx.B)]}
+    ],
+    check:function(v){return checkCmp(g,v);},
+    solution:solCmp(g)
+  };
+}
+
+/* ---------- montage ---------- */
+var BX=[4,7,9,15,19],bs=1;
+var BTXT=[
+  'On place sur un axe <b>gradué régulièrement</b> les cinq valeurs : minimum '+M('= 4')+', '+M(Q1S+' = 7')+', médiane '+M('= 9')+', '+M(Q3S+' = 15')+', maximum '+M('= 19')+'.',
+  'On trace la <b>boîte</b> : un rectangle de '+M(Q1S)+' à '+M(Q3S)+', puis un trait <b>plus épais</b> pour la médiane.',
+  'On trace les <b>moustaches</b> : un segment du minimum jusqu’à '+M(Q1S)+', et un segment de '+M(Q3S)+' jusqu’au maximum.'
+];
+function drawBuild(){
+  $('#fig-build').innerHTML=boxSVG({rows:[{v:BX}],lo:3,hi:20,stage:bs,alt:'Construction de la boîte à moustaches, étape '+bs});
+  $('#build-n').textContent='Étape '+bs+' sur 3';
+  $('#build-txt').innerHTML=BTXT[bs-1];
+  $('#b-prev').disabled=bs===1;$('#b-next').disabled=bs===3;
+  typeset($('#build-txt'));
+}
+$('#b-prev').addEventListener('click',function(){if(bs>1){bs--;drawBuild();}});
+$('#b-next').addEventListener('click',function(){if(bs<3){bs++;drawBuild();}});
+drawBuild();
+$('#fig-ex').innerHTML=boxSVG({rows:[{v:BX}],lo:3,hi:20,pct:true,alt:'Boîte à moustaches des notes de l’exemple 1, avec les quatre zones de 25 %'});
+mountEx($('#excomp'),genCompareEx);
+mountEx($('#exbp'),genBox);
+typeset(document);
+})();
+</script>
+</body>
+</html>
